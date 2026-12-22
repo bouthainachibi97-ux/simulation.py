@@ -210,4 +210,32 @@ def make_calibration_figure(
     k_true: np.ndarray,
     t_obs: np.ndarray,
     sig_obs: np.ndarray,
-    k_
+    k_obs: np.ndarray,
+    fitted_params: np.ndarray,
+    rmse_sig: float,
+    rmse_k: float,
+) -> plt.Figure:
+    """Create calibration fit figure against synthetic/lab observations."""
+    _, _, sig_fit, k_fit = forward_crust_model(t, fitted_params, flux_full)
+
+    plt.style.use("seaborn-v0_8-whitegrid")
+    fig, axes = plt.subplots(1, 2, figsize=(11, 4.3), dpi=160)
+
+    axes[0].plot(t, sig_true, label="True Benchmark", color="#1a365d", lw=1.8)
+    axes[0].plot(t, sig_fit, label="Calibrated Fit", color="#2f855a", lw=1.8, ls="--")
+    axes[0].scatter(t_obs, sig_obs, label="Noisy Lab Obs.", color="#c05621", s=18, alpha=0.85)
+    axes[0].set_title(f"Strength Calibration (RMSE = {rmse_sig:.1f} kPa)")
+    axes[0].set_xlabel("Dimensionless Time")
+    axes[0].set_ylabel("Strength (kPa)")
+    axes[0].legend(fontsize=8)
+
+    axes[1].plot(t, k_true, label="True Benchmark", color="#1a365d", lw=1.8)
+    axes[1].plot(t, k_fit, label="Calibrated Fit", color="#2f855a", lw=1.8, ls="--")
+    axes[1].scatter(t_obs, k_obs, label="Noisy Lab Obs.", color="#c05621", s=18, alpha=0.85)
+    axes[1].set_title(f"Thermal Conductivity Calibration (RMSE = {rmse_k:.3f} W/m*K)")
+    axes[1].set_xlabel("Dimensionless Time")
+    axes[1].set_ylabel("k_eff (W/m*K)")
+    axes[1].legend(fontsize=8)
+
+    plt.tight_layout()
+    return fig
